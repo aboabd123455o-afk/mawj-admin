@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>موج دانا — لوحة الربط والصلاحيات</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      margin: 0;
+      padding: 24px;
+    }
+    .card {
+      max-width: 560px;
+      margin: 0 auto;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 24px;
+    }
+    h1 { margin: 0 0 8px; font-size: 20px; }
+    p.sub { margin: 0 0 20px; color: #94a3b8; font-size: 14px; }
+    label { display: block; margin-bottom: 6px; font-size: 13px; color: #cbd5e1; }
+    input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #fff;
+      font-size: 14px;
+    }
+    button {
+      padding: 10px 16px;
+      border: 0;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      background: #38bdf8;
+      color: #0f172a;
+    }
+    button.secondary {
+      background: #334155;
+      color: #f8fafc;
+      margin-right: 8px;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .hidden { display: none; }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #064e3b;
+      color: #6ee7b7;
+      font-size: 12px;
+      margin-bottom: 14px;
+    }
+    pre {
+      background: #020617;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 12px;
+      overflow: auto;
+      font-size: 12px;
+      color: #e2e8f0;
+      direction: ltr;
+      text-align: left;
+      margin-top: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>موج دانا — بوابة الإدارة</h1>
+    <p class="sub">الدانا · شارع السوق الرئيسي — ربط Firebase RBAC</p>
+
+    <!-- شاشة تسجيل الدخول -->
+    <div id="loginBox">
+      <label for="email">البريد الإلكتروني</label>
+      <input id="email" type="email" value="admin@mawj.com" />
+
+      <label for="password">كلمة المرور</label>
+      <input id="password" type="password" placeholder="أدخل كلمة المرور" />
+
+      <button id="loginBtn" type="button">تسجيل الدخول</button>
+    </div>
+
+    <!-- لوحة الإدارة بعد التحقق من الدور -->
+    <div id="panelBox" class="hidden">
+      <div id="roleBadge" class="badge">الدور: جاري التحقق...</div>
+      <p id="userInfo" class="sub"></p>
+
+      <div class="row">
+        <button id="initCatalogBtn" type="button">تهيئة عقدة catalog</button>
+        <button id="testFinanceBtn" class="secondary" type="button">اختبار finance</button>
+        <button id="logoutBtn" class="secondary" type="button">خروج</button>
+      </div>
+    </div>
+
+    <pre id="log">جاهز لتسجيل الدخول...</pre>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+    import {
+      getDatabase,
+      ref,
+      get,
+      set
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCFLo412fDrpMv5kBoSq7At672f2rOjhiE",
+      authDomain: "mawj-dana.firebaseapp.com",
+      databaseURL: "https://mawj-dana-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "mawj-dana",
+      storageBucket: "mawj-dana.firebasestorage.app",
+      messagingSenderId: "615943759988",
+      appId: "1:615943759988:web:9ab1ab59ca26fa71e88921"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    const loginBox = document.getElementById("loginBox");
+    const panelBox = document.getElementById("panelBox");
+    const roleBadge = document.getElementById("roleBadge");
+    const userInfo = document.getElementById("userInfo");
+    const logEl = document.getElementById("log");
+
+    const log = (title, data) => {
+      logEl.textContent = `[${new Date().toLocaleTimeString()}] ${title}\n` + JSON.stringify(data, null, 2);
+    };
+
+    document.getElementById("loginBtn").addEventListener("click", async () => {
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+      } catch (err) {
+        log("فشل تسجيل الدخول", { code: err.code, message: err.message });
+      }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      await signOut(auth);
+      log("تم تسجيل الخروج", {});
+    });
+
+    document.getElementById("initCatalogBtn").addEventListener("click", async () => {
+      try {
+        await set(ref(db, "catalog/meta"), {
+          area: "الدانا - شارع السوق الرئيسي",
+          categories: ["restaurants", "supermarket", "produce"],
+          currencies: ["USD", "TRY", "SYP"]
+        });
+        log("تم إنشاء عقدة catalog/meta بنجاح", { ok: true });
+      } catch (err) {
+        log("رفض الصلاحية على catalog", { code: err.code, message: err.message });
+      }
+    });
+
+    document.getElementById("testFinanceBtn").addEventListener("click", async () => {
+      try {
+        const snap = await get(ref(db, "finance"));
+        log("قراءة finance نجحت", snap.exists() ? snap.val() : { empty: true });
+      } catch (err) {
+        log("تم حجب finance كما هو متوقع لغير المصرحين", { code: err.code, message: err.message });
+      }
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        loginBox.classList.remove("hidden");
+        panelBox.classList.add("hidden");
+        return;
+      }
+
+      try {
+        const roleSnap = await get(ref(db, `roles/${user.uid}`));
+        const role = roleSnap.val();
+
+        if (role !== "admin") {
+          log("حساب بدون صلاحية admin — سيتم تسجيل الخروج", { uid: user.uid, role });
+          await signOut(auth);
+          return;
+        }
+
+        loginBox.classList.add("hidden");
+        panelBox.classList.remove("hidden");
+        roleBadge.textContent = `الدور: ${role}`;
+        userInfo.textContent = `${user.email} — UID: ${user.uid}`;
+        log("تم التحقق من المدير العام بنجاح", { uid: user.uid, role });
+      } catch (err) {
+        log("خطأ أثناء قراءة الدور", { code: err.code, message: err.message });
+      }
+    });
+  </script>
+</body>
+</html>
