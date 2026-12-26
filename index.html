@@ -3,122 +3,155 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>موج دانا — لوحة الربط والصلاحيات</title>
+  <title>موج دانا — بوابة الإدارة</title>
   <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --input: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #16a34a;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; }
     body {
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #0f172a;
-      color: #f8fafc;
       margin: 0;
-      padding: 24px;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
     }
+    .wrap { max-width: 560px; margin: 0 auto; }
     .card {
-      max-width: 560px;
-      margin: 0 auto;
-      background: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 14px;
-      padding: 24px;
-    }
-    h1 { margin: 0 0 8px; font-size: 20px; }
-    p.sub { margin: 0 0 20px; color: #94a3b8; font-size: 14px; }
-    label { display: block; margin-bottom: 6px; font-size: 13px; color: #cbd5e1; }
-    input {
-      width: 100%;
-      box-sizing: border-box;
-      padding: 10px 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
       margin-bottom: 14px;
-      border-radius: 8px;
-      border: 1px solid #475569;
-      background: #0f172a;
-      color: #fff;
+    }
+    h1 { margin: 0 0 4px; font-size: 20px; }
+    .sub { color: var(--muted); font-size: 13px; margin-bottom: 14px; }
+    label { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 6px; }
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--input);
+      color: var(--text);
       font-size: 14px;
     }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
     button {
-      padding: 10px 16px;
       border: 0;
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: 600;
+      border-radius: 10px;
+      padding: 11px 14px;
       font-size: 14px;
-      background: #38bdf8;
-      color: #0f172a;
+      font-weight: 600;
+      cursor: pointer;
     }
-    button.secondary {
-      background: #334155;
-      color: #f8fafc;
-      margin-right: 8px;
-    }
-    .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-    .hidden { display: none; }
+    .btn-primary { background: var(--accent); color: #062033; flex: 1; }
+    .btn-dark { background: #334155; color: var(--text); }
+    .btn-ok { background: var(--ok); color: #fff; width: 100%; margin-top: 12px; }
     .badge {
       display: inline-block;
+      background: var(--ok);
+      color: #fff;
+      font-size: 12px;
       padding: 4px 10px;
       border-radius: 999px;
-      background: #064e3b;
-      color: #6ee7b7;
-      font-size: 12px;
-      margin-bottom: 14px;
+      margin-bottom: 8px;
+    }
+    .meta { font-size: 12px; color: var(--muted); word-break: break-all; margin-bottom: 10px; }
+    .hidden { display: none; }
+    .order-item {
+      border: 1px solid var(--border);
+      background: var(--input);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+      font-size: 13px;
     }
     pre {
-      background: #020617;
-      border: 1px solid #334155;
-      border-radius: 10px;
+      background: #060b14;
+      border: 1px solid var(--border);
+      border-radius: 12px;
       padding: 12px;
-      overflow: auto;
       font-size: 12px;
-      color: #e2e8f0;
+      overflow: auto;
+      margin: 0;
       direction: ltr;
       text-align: left;
-      margin-top: 16px;
     }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>موج دانا — بوابة الإدارة</h1>
-    <p class="sub">الدانا · شارع السوق الرئيسي — ربط Firebase RBAC</p>
-
-    <!-- شاشة تسجيل الدخول -->
-    <div id="loginBox">
+  <div class="wrap">
+    <div id="loginBox" class="card">
+      <h1>موج دانا — بوابة الإدارة</h1>
+      <div class="sub">الدانا — ربط Firebase RBAC</div>
       <label for="email">البريد الإلكتروني</label>
       <input id="email" type="email" value="admin@mawj.com" />
-
       <label for="password">كلمة المرور</label>
       <input id="password" type="password" placeholder="أدخل كلمة المرور" />
-
-      <button id="loginBtn" type="button">تسجيل الدخول</button>
-    </div>
-
-    <!-- لوحة الإدارة بعد التحقق من الدور -->
-    <div id="panelBox" class="hidden">
-      <div id="roleBadge" class="badge">الدور: جاري التحقق...</div>
-      <p id="userInfo" class="sub"></p>
-
       <div class="row">
-        <button id="initCatalogBtn" type="button">تهيئة عقدة catalog</button>
-        <button id="testFinanceBtn" class="secondary" type="button">اختبار finance</button>
-        <button id="logoutBtn" class="secondary" type="button">خروج</button>
+        <button id="loginBtn" class="btn-primary">تسجيل الدخول</button>
       </div>
     </div>
 
-    <pre id="log">جاهز لتسجيل الدخول...</pre>
+    <div id="panelBox" class="hidden">
+      <div class="card">
+        <h1>موج دانا — بوابة الإدارة</h1>
+        <div class="sub">الدانا — ربط Firebase RBAC</div>
+        <div id="roleBadge" class="badge">الدور: admin</div>
+        <div id="userInfo" class="meta"></div>
+        <div class="row">
+          <button id="initCatalogBtn" class="btn-primary">تهيئة عقدة catalog</button>
+          <button id="testFinanceBtn" class="btn-dark">اختبار finance</button>
+          <button id="logoutBtn" class="btn-dark">خروج</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 style="margin:0 0 6px;font-size:16px;">إضافة عنصر إلى catalog</h2>
+        <label for="catSection">القسم</label>
+        <select id="catSection">
+          <option value="restaurants">restaurants (مطاعم)</option>
+          <option value="supermarket">supermarket (سوبرماركت)</option>
+          <option value="produce">produce (خضار وفواكه)</option>
+        </select>
+        <label for="itemName">الاسم</label>
+        <input id="itemName" type="text" placeholder="مثال: فروج الشام" />
+        <div class="row">
+          <div style="flex:1;min-width:140px;">
+            <label for="priceUsd">السعر (USD)</label>
+            <input id="priceUsd" type="number" step="0.01" placeholder="5.00" />
+          </div>
+          <div style="flex:1;min-width:140px;">
+            <label for="priceSyp">السعر (SYP)</label>
+            <input id="priceSyp" type="number" step="1" placeholder="0" />
+          </div>
+        </div>
+        <button id="addItemBtn" class="btn-ok">حفظ العنصر في catalog</button>
+      </div>
+
+      <div class="card">
+        <h2 style="margin:0 0 6px;font-size:16px;">الطلبات (orders)</h2>
+        <div id="ordersList">جاري التحميل...</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <pre id="log">...جاهز لتسجيل الدخول</pre>
+    </div>
   </div>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-    import {
-      getAuth,
-      signInWithEmailAndPassword,
-      signOut,
-      onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-    import {
-      getDatabase,
-      ref,
-      get,
-      set
-    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+    import { getDatabase, ref, set, get, push, onValue, update } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCFLo412fDrpMv5kBoSq7At672f2rOjhiE",
@@ -138,6 +171,7 @@
     const panelBox = document.getElementById("panelBox");
     const roleBadge = document.getElementById("roleBadge");
     const userInfo = document.getElementById("userInfo");
+    const ordersList = document.getElementById("ordersList");
     const logEl = document.getElementById("log");
 
     const log = (title, data) => {
@@ -150,36 +184,88 @@
       try {
         await signInWithEmailAndPassword(auth, email, password);
       } catch (err) {
-        log("فشل تسجيل الدخول", { code: err.code, message: err.message });
+        log("خطأ تسجيل الدخول", { code: err.code, message: err.message });
       }
     });
 
     document.getElementById("logoutBtn").addEventListener("click", async () => {
       await signOut(auth);
-      log("تم تسجيل الخروج", {});
+      log("تم تسجيل الخروج", { ok: true });
     });
 
     document.getElementById("initCatalogBtn").addEventListener("click", async () => {
       try {
         await set(ref(db, "catalog/meta"), {
-          area: "الدانا - شارع السوق الرئيسي",
-          categories: ["restaurants", "supermarket", "produce"],
-          currencies: ["USD", "TRY", "SYP"]
+          area: "الدانا",
+          currencies: ["USD", "SYP"],
+          updatedAt: Date.now()
         });
-        log("تم إنشاء عقدة catalog/meta بنجاح", { ok: true });
+        log("تم إنشاء عقدة catalog/meta", { ok: true });
       } catch (err) {
-        log("رفض الصلاحية على catalog", { code: err.code, message: err.message });
+        log("فشل تهيئة catalog", { code: err.code, message: err.message });
       }
     });
 
     document.getElementById("testFinanceBtn").addEventListener("click", async () => {
       try {
         const snap = await get(ref(db, "finance"));
-        log("قراءة finance نجحت", snap.exists() ? snap.val() : { empty: true });
+        log("نجحت قراءة finance", { empty: !snap.exists() });
       } catch (err) {
-        log("تم حجب finance كما هو متوقع لغير المصرحين", { code: err.code, message: err.message });
+        log("تعذر قراءة finance", { code: err.code, message: err.message });
       }
     });
+
+    document.getElementById("addItemBtn").addEventListener("click", async () => {
+      const section = document.getElementById("catSection").value;
+      const name = document.getElementById("itemName").value.trim();
+      const priceUsd = Number(document.getElementById("priceUsd").value || 0);
+      const priceSyp = Number(document.getElementById("priceSyp").value || 0);
+      if (!name) return log("تنبيه", { error: "اكتب اسم العنصر أولاً" });
+      try {
+        const itemRef = await push(ref(db, `catalog/${section}`), {
+          name,
+          price: { USD: priceUsd, SYP: priceSyp },
+          active: true,
+          createdAt: Date.now()
+        });
+        document.getElementById("itemName").value = "";
+        log(`تمت الإضافة إلى catalog/${section}`, { id: itemRef.key });
+      } catch (err) {
+        log("فشل إضافة العنصر", { code: err.code, message: err.message });
+      }
+    });
+
+    function subscribeOrders() {
+      onValue(ref(db, "orders"), (snap) => {
+        if (!snap.exists()) {
+          ordersList.innerHTML = `<div class="meta">لا توجد طلبات حالياً.</div>`;
+          return;
+        }
+        const entries = Object.entries(snap.val()).reverse();
+        ordersList.innerHTML = entries.map(([id, o]) => `
+          <div class="order-item">
+            <div><strong>#${id.slice(-6)}</strong> — ${o.store || "متجر"}</div>
+            <div class="meta">USD: ${o.total_usd ?? 0} | SYP: ${o.total_syp ?? 0}</div>
+            <select data-order-id="${id}" class="order-status">
+              ${["new", "preparing", "delivering", "done"].map(st =>
+                `<option value="${st}" ${o.status === st ? "selected" : ""}>${st}</option>`
+              ).join("")}
+            </select>
+          </div>
+        `).join("");
+
+        document.querySelectorAll(".order-status").forEach(sel => {
+          sel.addEventListener("change", async (e) => {
+            const id = e.target.getAttribute("data-order-id");
+            const status = e.target.value;
+            await update(ref(db, `orders/${id}`), { status });
+            log("تم تحديث حالة الطلب", { id, status });
+          });
+        });
+      }, (err) => {
+        ordersList.innerHTML = `<div class="meta">تعذر قراءة الطلبات: ${err.message}</div>`;
+      });
+    }
 
     onAuthStateChanged(auth, async (user) => {
       if (!user) {
@@ -187,26 +273,23 @@
         panelBox.classList.add("hidden");
         return;
       }
-
       try {
         const roleSnap = await get(ref(db, `roles/${user.uid}`));
         const role = roleSnap.val();
-
         if (role !== "admin") {
-          log("حساب بدون صلاحية admin — سيتم تسجيل الخروج", { uid: user.uid, role });
+          log("دخول مرفوض", { uid: user.uid, role });
           await signOut(auth);
           return;
         }
-
-        loginBox.classList.add("hidden");
-        panelBox.classList.remove("hidden");
         roleBadge.textContent = `الدور: ${role}`;
         userInfo.textContent = `${user.email} — UID: ${user.uid}`;
-        log("تم التحقق من المدير العام بنجاح", { uid: user.uid, role });
+        loginBox.classList.add("hidden");
+        panelBox.classList.remove("hidden");
+        subscribeOrders();
       } catch (err) {
-        log("خطأ أثناء قراءة الدور", { code: err.code, message: err.message });
+        log("خطأ التحقق من الدور", { code: err.code, message: err.message });
       }
     });
   </script>
 </body>
-</html>
+</html> 
